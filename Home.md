@@ -33,7 +33,7 @@ Splunk can export events in JSON via the web interface and when queried via the 
 
 ##### About this release
 
-Version 0.1.1 of TA-jsontools is compatible with:
+Version 0.1.* of TA-jsontools is compatible with:
 
 | Splunk Enterprise versions | 6.3+ |
 | --- | --- |
@@ -42,9 +42,9 @@ Version 0.1.1 of TA-jsontools is compatible with:
 
 ##### Fixed issues
 
-Version 0.1.1 of TA-jsontools fixes the following issues:
+Version 0.1.2 of TA-jsontools fixes the following issues:
 
-- None
+- Empty fields are no longer output in JSON
 
 ##### Known issues
 
