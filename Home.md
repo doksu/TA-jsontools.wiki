@@ -128,9 +128,11 @@ To have the fields extracted, then add a prop:
 
 ### Search _across_ all fields, including those not in _raw
 
-Sometimes it's desirable to use the `search` command _across_ all fields, not just _raw. This is especially true in situations where no _raw exists (such as lookups) or field enrichment not present in _raw. Using mkjson is one way of doing this. For example, if we want to find the user identity associated with a phone number entered into a dashboard, but are unsure which field the value resides in (or its exact format), we might use:
+Sometimes it's desirable to use the `search` command _across_ all fields, not just _raw. This is especially true in situations where no _raw exists (such as lookups) or field enrichment not present in _raw. Using mkjson is one way of doing this. For example, if we want to search for a string across all the fields in Enterprise Security notables events (most of which are provided by lookups and therefore not in _raw):
 
-    | inputlookup identities_expanded | mkjson | search "*$user_phone$*" | table identity
+    `notable` | search NOT `suppression` | mkson | search 10.0.0.1
+
+This is particularly useful in the Incident Review dashboard, where the addition of the mkjson command immediately after the suppression (as seen above) allows us to perform free-form searches across all fields. If you wish to make this change, it's called 'id-main-search' in SA-ThreatIntelligence/appserver/static/js/pages/incident_review.js - N.B. This change will be overridden when ES is upgraded and should be performed at your own risk.
 
 ### Integration with third-party systems receiving search output that must be in JSON
 
