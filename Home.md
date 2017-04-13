@@ -24,6 +24,7 @@ Splunk can export events in JSON via the web interface and when queried via the 
 - Produce _raw from fields for summary indexing
 - Search _across_ all fields, including those not in _raw
 - Integration with third-party systems receiving search output that must be in JSON
+- Improve event readability
 
 ---
 
@@ -132,16 +133,22 @@ Sometimes it's desirable to use the `search` command _across_ all fields, not ju
 
     `notable` | search NOT `suppression` | mkjson | search 10.0.0.1
 
-However, a better option would be to include mkjson in the notable macro. This is particularly useful in the Incident Review dashboard, allowing analysts to perform free-form searches across any fields included in notable events. This can be configured by creating a local override for the `notable_by_id(1)` macro in SA-ThreatIntelligence/local/macros.conf:
+However, a better option would be to include mkjson in the notable macro. This is particularly useful in the Incident Review dashboard, allowing analysts to perform free-form searches across any fields included in notable events. This can be configured by creating a local override for the `notable_by_id(1)` macro in SA-ThreatIntelligence/local/macros.conf and adding 'mkjson' at the end:
 
     [notable_by_id(1)]
     args       = event_id
-    definition = `get_notable_index` | `get_event_id` | search event_id="$event_id$" | fields - host_* | tags outputfield=tag | `mvappend_field(tag,orig_tag)` | `dedup_rule_id` | `get_correlations` | `get_current_status` | `get_owner` | `get_urgency` | `get_rule_description` | fillnull value=unknown rule_name,security_domain | typer | tags outputfield=tag | `mvappend_field(tag,orig_tag)` | `suppression_extract` | `risk_correlation` | `incident_review_comment_extractions` | lookup update=true identity_lookup_expanded key as user OUTPUTNEW email AS user_email first AS user_first | mkjson
+    definition = `get_notable_index` | `get_event_id` | search event_id="$event_id$" | fields - host_* | tags outputfield=tag | `mvappend_field(tag,orig_tag)` | `dedup_rule_id` | `get_correlations` | `get_current_status` | `get_owner` | `get_urgency` | `get_rule_description` | fillnull value=unknown rule_name,security_domain | typer | tags outputfield=tag | `mvappend_field(tag,orig_tag)` | `suppression_extract` | `risk_correlation` | mkjson
 
-N.B. This should be re-evaluated when ES is upgraded (to check for changes to the default macro) and performed at your own risk.
+N.B. Do this at your own risk and be aware that it need be re-evaluated when ES is upgraded (to check for changes to the default macro).
 
 ### Integration with third-party systems receiving search output that must be in JSON
 
 In some cases we may want to use a vendor TA's search command/alert action/adaptive response to send search results to a third-party system. If that system requires one or more fields to be in JSON format, the mkjson command can be used. For example:
 
    ... | mkjson outputfield=ioc src dest protocol | vendor_threatintel ioc
+
+### Improve event readability
+
+Some data sources produce events that can be **very** difficult to read. If there fields have been extracted, it's trivial with mkjson to improve their readability:
+
+    ... | mkjson
