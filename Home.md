@@ -149,6 +149,6 @@ In some cases we may want to use a vendor TA's search command/alert action/adapt
 
 ### Improve event readability
 
-Some data sources produce events that can be **very** difficult to read. If there fields have been extracted, it's trivial with mkjson to improve their readability:
+Some data sources produce events that can be **very** difficult to read. If the events' fields have been extracted, it's trivial with mkjson to improve their readability:
 
     ... | mkjson
