@@ -43,6 +43,10 @@ Version 0.1.* of TA-jsontools is compatible with:
 
 ##### Fixed issues
 
+Version 0.1.3 of TA-jsontools fixes the following issues:
+
+- If the 'outputfield' option was used it would include the field itself in the JSON output
+
 Version 0.1.2 of TA-jsontools fixes the following issues:
 
 - Empty fields are no longer output in JSON
