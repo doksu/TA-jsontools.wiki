@@ -105,6 +105,14 @@ This can then be reconstituted with spath:
 
     ... | lookup mylookup ... OUTPUT src | spath input=src
 
+This is useful to migrate KV Store Collection records from one host to another (or to a SHC), but be mindful of the fact spath removes any preceding underscore from field names. For example, to export Enterprise Security's Notable Event lookup to a csv containing JSON, the following could be used:
+
+    | inputlookup es_notable_events | mkjson includehidden=true outputfield=json | table json | outputlookup migration_es_notable_events
+
+If the flat-file csv lookup is then migrated, it can be used to re-populate the contents of the KV Store without loss of fidelity (multi-value fields, etc.) but the fields beginning with an underscore must be renamed:
+
+    | inputlookup migration_es_notable_events | spath input=json | rename key as _key | rename time as _time | outputlookup es_notable_events
+
 ### Arbitrary fields in KV Store collections and other external lookups
 
 External lookups, such as KV Store collections, cannot take arbitrary fields. This can be problematic in situations where we can't know in advance a full list of fields events might contain that we wish to preserve. In this instance we can convert events to JSON and put that in the lookup:
